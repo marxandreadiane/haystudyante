@@ -1,0 +1,88 @@
+// This is your Prisma schema file
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  password      String
+  firstName     String
+  lastName      String
+  canvasToken   String?  // User's Canvas API token
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  tasks         Task[]
+  courses       Course[]
+  
+  @@map("users")
+}
+
+model Course {
+  id            String   @id @default(uuid())
+  name          String
+  code          String?
+  color         String?  // For UI customization
+  canvasId      String?  @unique // Canvas course ID
+  isEnabled     Boolean  @default(true) // Whether to sync this course
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  tasks         Task[]
+  
+  @@index([userId])
+  @@map("courses")
+}
+
+enum TaskStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  SUBMITTED
+  OVERDUE
+}
+
+enum TaskSource {
+  CANVAS
+  MANUAL
+}
+
+model Task {
+  id            String     @id @default(uuid())
+  title         String
+  description   String?    @db.Text
+  dueDate       DateTime
+  status        TaskStatus @default(NOT_STARTED)
+  source        TaskSource
+  notes         String?    @db.Text // User's personal notes
+  priority      Int        @default(0) // For future prioritization
+  
+  // Canvas-specific fields
+  canvasId      String?    @unique // Canvas assignment ID
+  canvasUrl     String?    @db.Text // Link to Canvas assignment
+  points        Float?     // Assignment points
+  
+  // Relations
+  courseId      String?
+  course        Course?    @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  userId        String
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  
+  @@index([userId])
+  @@index([courseId])
+  @@index([userId, dueDate])
+  @@index([userId, status])
+  @@map("tasks")
+}
