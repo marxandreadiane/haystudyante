@@ -28,9 +28,11 @@ export const updateCanvasToken = async (
 ): Promise<void> => {
   try {
     const { canvasToken } = req.body;
+    console.log('Updating canvas token for user:', req.userId);
     await authService.updateCanvasToken(req.userId!, canvasToken);
     res.json({ message: 'Canvas token updated successfully' });
   } catch (error) {
+    console.error('Update canvas token error:', error);
     res.status(400).json({ error: (error as Error).message });
   }
 };

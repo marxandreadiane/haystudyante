@@ -41,9 +41,14 @@ export const createTask = async (
 ): Promise<void> => {
   try {
     const data: CreateTaskDto = req.body;
+    // Convert dueDate string to Date object if needed
+    if (data.dueDate && typeof data.dueDate === 'string') {
+      data.dueDate = new Date(data.dueDate);
+    }
     const task = await taskService.createTask(req.userId!, data);
     res.status(201).json(task);
   } catch (error) {
+    console.error('Create task error:', error);
     res.status(400).json({ error: (error as Error).message });
   }
 };

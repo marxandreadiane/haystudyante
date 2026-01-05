@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, RefreshCw, Calendar, Clock, AlertTriangle, ListTodo, Settings, Moon, Sun, List } from 'lucide-react';
+import { Plus, RefreshCw, Calendar, Clock, AlertTriangle, ListTodo, Settings, Moon, Sun, List, LogOut } from 'lucide-react';
 import { StatCard } from '../components/StatCard';
 import { TaskList } from '../components/TaskList';
 import { CalendarView } from '../components/CalendarView';
@@ -9,6 +9,7 @@ import { TaskFilters } from '../components/TaskFilters';
 import { taskService } from '../services/task.service';
 import { useTaskStore } from '../store/task.store';
 import { useThemeStore } from '../store/theme.store';
+import { useAuthStore } from '../store/auth.store';
 import { CreateTaskDto, DashboardStats, Course, Task } from '../types/task';
 import toast from 'react-hot-toast';
 
@@ -16,6 +17,7 @@ export const Dashboard = () => {
   const navigate = useNavigate();
   const { tasks, filters, setTasks, addTask, setFilters } = useTaskStore();
   const { isDarkMode, toggleDarkMode } = useThemeStore();
+  const { clearAuth } = useAuthStore();
   const [stats, setStats] = useState<DashboardStats>({
     dueToday: 0,
     dueThisWeek: 0,
@@ -103,7 +105,13 @@ export const Dashboard = () => {
   const handleTaskClick = (task: Task) => {
     setSelectedTask(task);
   };
+const handleLogout = () => {
+    clearAuth();
+    navigate('/login');
+    toast.success('Logged out successfully');
+  };
 
+  
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-slate-100 dark:bg-gradient-to-br dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
       {/* Header */}
@@ -170,6 +178,13 @@ export const Dashboard = () => {
               >
                 <Plus className="w-4 h-4" />
                 Add Task
+              </button>
+              <button
+                onClick={handleLogout}
+                className="btn-secondary flex items-center gap-2"
+                title="Logout"
+              >
+                <LogOut className="w-4 h-4" />
               </button>
             </div>
           </div>
