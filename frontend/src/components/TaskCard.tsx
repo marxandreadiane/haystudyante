@@ -35,12 +35,6 @@ export const TaskCard = ({ task, onClick }: TaskCardProps) => {
         <StatusBadge status={task.status} />
       </div>
 
-      {task.description && (
-        <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-          {task.description}
-        </p>
-      )}
-
       <div className="flex items-center justify-between text-sm">
         <div className="flex items-center gap-1 text-gray-600">
           <Calendar className="w-4 h-4" />
